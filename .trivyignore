@@ -10,3 +10,9 @@ AWS-0015 exp:2027-03-31
 AWS-0132 exp:2027-03-31
 # Alert topic is unencrypted: the free aws/sns key would stop CloudWatch alarms from publishing
 AWS-0095 exp:2027-03-31
+# Spring Framework 6.2.x: fixed only in 7.0.9 (needs Spring Boot 4 upgrade)
+CVE-2026-59282 exp:2027-02-28
+CVE-2026-47889 exp:2027-02-28
+CVE-2026-47884 exp:2027-02-28
+CVE-2026-47890 exp:2027-02-28
+CVE-2026-59313 exp:2027-02-28
