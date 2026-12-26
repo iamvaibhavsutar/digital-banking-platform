@@ -9,6 +9,7 @@ RUN mvn -q clean package -DskipTests
 
 # ---------- Stage 2: RUNTIME (small, no compiler, no Maven) ----------
 FROM eclipse-temurin:21-jre-alpine
+RUN apk upgrade --no-cache
 # Non-root numeric user: if the app is hacked, the attacker is not root
 RUN addgroup -S -g 10001 bank && adduser -S -u 10001 -G bank bank
 WORKDIR /app
