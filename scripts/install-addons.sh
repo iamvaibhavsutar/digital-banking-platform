@@ -22,7 +22,10 @@ helm upgrade --install traefik traefik/traefik -n traefik --create-namespace -f 
 # Monitoring
 helm upgrade --install monitoring prometheus-community/kube-prometheus-stack -n monitoring --create-namespace \
   -f "$REPO_ROOT/deploy/monitoring/kube-prometheus-stack-values.yaml"
-kubectl apply -f "$REPO_ROOT/deploy/monitoring/"
+# the values file is not a Kubernetes object, so apply only the three manifests
+for f in prometheusrules servicemonitor grafana-dashboard-golden-signals; do
+  kubectl apply -f "$REPO_ROOT/deploy/monitoring/$f.yaml"
+done
 
 # Secrets + certificates
 helm upgrade --install external-secrets external-secrets/external-secrets -n external-secrets --create-namespace --set installCRDs=true

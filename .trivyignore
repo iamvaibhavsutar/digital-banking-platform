@@ -1,0 +1,7 @@
+# Accepted LAB risks. Each one has an expiry date so it gets reviewed again.
+# Public ALB is the point of the app
+AWS-0053 exp:2027-03-31
+# HTTP only until a domain + ACM certificate is configured
+AWS-0054 exp:2027-03-31
+# Open egress: nodes need image pulls and OS updates through NAT
+AWS-0104 exp:2027-03-31

@@ -11,6 +11,7 @@ variable "certificate_arn" {
 resource "aws_lb" "this" {
   name               = "${var.name}-alb"
   load_balancer_type = "application"
+  drop_invalid_header_fields = true
   subnets            = var.subnet_ids
   security_groups    = [var.security_group_id]
   tags               = { Name = "${var.name}-alb" }

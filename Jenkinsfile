@@ -1,6 +1,8 @@
 // Declarative pipeline for the monorepo. Configure in Jenkins:
 //   Global env:   ALB_DNS_NAME, AWS_ACCOUNT
 //   Credentials:  github-gitops-token (secret text, scoped to the GitOps repo only)
+//                 kubeconfig-verify   (secret file, read-only ServiceAccount)
+//   Job type:     Multibranch Pipeline (the 'when { branch }' conditions need it)
 // The Jenkins host uses its EC2 instance role for ECR (no stored AWS keys).
 pipeline {
   agent any
@@ -42,7 +44,7 @@ pipeline {
       }
     }
     stage('Trivy source scan') {
-      steps { sh 'trivy fs --scanners vuln,secret,misconfig --severity HIGH,CRITICAL --exit-code 1 --ignore-unfixed --skip-dirs target .' }
+      steps { sh 'trivy fs --scanners vuln,secret,misconfig --severity HIGH,CRITICAL --exit-code 1 --ignore-unfixed --skip-dirs "**/target" --skip-dirs gitops .' }
     }
     stage('Build images') {
       steps {
@@ -85,21 +87,36 @@ pipeline {
     stage('Verify') {
       when { branch 'main' }
       steps {
-        // Argo CD syncs within ~3 min; poll the smoke-test account through the ALB.
-        sh '''
-          for i in $(seq 1 30); do
-            if curl -fsS -m 5 http://${ALB_DNS_NAME}/api/accounts/ACC1001 >/dev/null; then echo "smoke OK"; exit 0; fi
-            echo "waiting for rollout ($i/30)"; sleep 10
-          done
-          echo "smoke test FAILED"; exit 1
-        '''
+        // Wait for Argo CD to apply THIS build's tag, then for the pods to become Ready.
+        withCredentials([file(credentialsId: 'kubeconfig-verify', variable: 'KUBECONFIG')]) {
+          sh '''
+            for s in $JAVA_SERVICES portal; do
+              ok=0
+              for i in $(seq 1 36); do
+                img=$(kubectl -n banking get deploy "$s" -o jsonpath='{.spec.template.spec.containers[0].image}')
+                if [ "${img##*:}" = "$TAG" ]; then ok=1; break; fi
+                echo "waiting for Argo CD to sync $s ($i/36)"; sleep 10
+              done
+              [ "$ok" = 1 ] || { echo "$s never received tag $TAG"; exit 1; }
+              kubectl -n banking rollout status "deploy/$s" --timeout=300s
+            done
+          '''
+        }
+        sh 'curl -fsS --retry 5 --retry-all-errors --retry-delay 10 -m 5 http://${ALB_DNS_NAME}/api/accounts/ACC1001'
       }
     }
     stage('OWASP ZAP baseline') {
       when { allOf { branch 'main'; expression { params.RUN_ZAP } } }
       steps {
-        sh 'docker run --rm -v $(pwd):/zap/wrk:rw ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t http://${ALB_DNS_NAME} -I -r zap-report.html'
-        archiveArtifacts artifacts: 'zap-report.html', allowEmptyArchive: true
+        // Jenkins talks to the HOST Docker daemon, so a bind mount of $(pwd) would not work: copy the report out.
+        sh '''
+          docker rm -fv zap-scan >/dev/null 2>&1 || true
+          docker run --name zap-scan --user root -v /zap/wrk ghcr.io/zaproxy/zaproxy:stable \\
+            zap-baseline.py -t http://${ALB_DNS_NAME} -I -r zap-report.html
+          docker cp zap-scan:/zap/wrk/zap-report.html .
+          docker rm -fv zap-scan
+        '''
+        archiveArtifacts artifacts: 'zap-report.html'
       }
     }
   }

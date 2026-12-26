@@ -11,7 +11,10 @@ prometheus:
       requests: { cpu: 100m, memory: 512Mi }
       limits: { memory: 1Gi }
 grafana:
-  adminPassword: change-me-on-first-login   # lab only; use an ExternalSecret in real life
+  admin:
+    existingSecret: grafana-admin          # created with kubectl, never stored in Git
+    userKey: admin-user
+    passwordKey: admin-password
   sidecar:
     dashboards: { enabled: true, label: grafana_dashboard, searchNamespace: ALL }
   resources:
