@@ -1,8 +1,10 @@
 # Traefik replaces the retired ingress-nginx. Exposed as NodePort 30080 for the ALB target group.
 deployment:
   replicas: 2
+  healthchecksPort: 8000
 service:
-  type: NodePort
+  spec:
+    type: NodePort
 ports:
   web:
     port: 8000
