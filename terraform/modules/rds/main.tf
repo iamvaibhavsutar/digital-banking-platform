@@ -1,5 +1,5 @@
-variable "name"              { type = string }
-variable "db_subnet_ids"     { type = list(string) }
+variable "name" { type = string }
+variable "db_subnet_ids" { type = list(string) }
 variable "security_group_id" { type = string }
 variable "multi_az" {
   type    = bool
@@ -38,11 +38,11 @@ resource "aws_db_instance" "this" {
   vpc_security_group_ids  = [var.security_group_id]
   publicly_accessible     = false
   multi_az                = var.multi_az
-  backup_retention_period = 7
+  backup_retention_period = 1
   skip_final_snapshot     = true # lab only; production: false + final_snapshot_identifier
   deletion_protection     = false
   apply_immediately       = true
 }
 
 output "identifier" { value = aws_db_instance.this.identifier }
-output "endpoint"   { value = aws_db_instance.this.address }
+output "endpoint" { value = aws_db_instance.this.address }

@@ -36,12 +36,65 @@ module "ecr" {
 module "k8s_nodes" {
   source = "../../modules/ec2"
   name   = local.name
+
   instances = {
-    "kube-cp"      = { subnet_id = module.vpc.private_subnet_ids[0], instance_type = var.cp_instance_type, volume_gb = 30, role = "cp" }
-    "kube-worker1" = { subnet_id = module.vpc.private_subnet_ids[0], instance_type = var.worker_instance_type, volume_gb = 30, role = "worker" }
-    "kube-worker2" = { subnet_id = module.vpc.private_subnet_ids[1], instance_type = var.worker_instance_type, volume_gb = 30, role = "worker" }
-    "kube-worker3" = { subnet_id = module.vpc.private_subnet_ids[1], instance_type = var.worker_instance_type, volume_gb = 30, role = "worker" }
+    "kube-cp" = {
+      subnet_id     = module.vpc.private_subnet_ids[0]
+      instance_type = var.cp_instance_type
+      volume_gb     = 30
+      role          = "cp"
+    }
+
+    "kube-worker1" = {
+      subnet_id     = module.vpc.private_subnet_ids[0]
+      instance_type = "c7i-flex.large"
+      volume_gb     = 30
+      role          = "worker"
+    }
+
+    "kube-worker2" = {
+      subnet_id     = module.vpc.private_subnet_ids[1]
+      instance_type = "c7i-flex.large"
+      volume_gb     = 30
+      role          = "worker"
+    }
+
+    "kube-worker3" = {
+      subnet_id     = module.vpc.private_subnet_ids[1]
+      instance_type = var.worker_instance_type
+      volume_gb     = 30
+      role          = "worker"
+    }
+
+    "kube-worker4" = {
+      subnet_id     = module.vpc.private_subnet_ids[0]
+      instance_type = "c7i-flex.large"
+      volume_gb     = 30
+      role          = "worker"
+    }
+
+    "kube-worker5" = {
+      subnet_id     = module.vpc.private_subnet_ids[1]
+      instance_type = var.worker_instance_type
+      volume_gb     = 30
+      role          = "worker"
+    }
+
+    "kube-worker6" = {
+      subnet_id     = module.vpc.private_subnet_ids[0]
+      instance_type = "c7i-flex.large"
+      volume_gb     = 30
+      role          = "worker"
+    }
+
+    "kube-worker7" = {
+      subnet_id     = module.vpc.private_subnet_ids[1]
+      instance_type = var.worker_instance_type
+      volume_gb     = 30
+      role          = "worker"
+    }
   }
+
   security_group_ids = [module.security.nodes_sg_id]
   instance_profile   = module.iam.node_profile_name
   user_data          = file("${path.module}/../../../deploy/bootstrap/node-prep.sh")

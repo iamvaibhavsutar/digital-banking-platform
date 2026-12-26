@@ -1,7 +1,7 @@
-variable "name"     { type = string }
+variable "name" { type = string }
 variable "vpc_cidr" { default = "10.0.0.0/16" }
-variable "azs"      { type = list(string) }
-variable "nat_ami"  { type = string }
+variable "azs" { type = list(string) }
+variable "nat_ami" { type = string }
 
 locals {
   public_cidrs  = ["10.0.1.0/24", "10.0.2.0/24"]
@@ -13,7 +13,7 @@ resource "aws_vpc" "this" {
   cidr_block           = var.vpc_cidr
   enable_dns_support   = true
   enable_dns_hostnames = true
-  tags = { Name = "${var.name}-vpc" }
+  tags                 = { Name = "${var.name}-vpc" }
 }
 
 resource "aws_internet_gateway" "this" {
@@ -27,21 +27,21 @@ resource "aws_subnet" "public" {
   cidr_block              = local.public_cidrs[count.index]
   availability_zone       = var.azs[count.index]
   map_public_ip_on_launch = false
-  tags = { Name = "${var.name}-public-${count.index + 1}" }
+  tags                    = { Name = "${var.name}-public-${count.index + 1}" }
 }
 resource "aws_subnet" "private" {
   count             = 2
   vpc_id            = aws_vpc.this.id
   cidr_block        = local.private_cidrs[count.index]
   availability_zone = var.azs[count.index]
-  tags = { Name = "${var.name}-private-${count.index + 1}" }
+  tags              = { Name = "${var.name}-private-${count.index + 1}" }
 }
 resource "aws_subnet" "db" {
   count             = 2
   vpc_id            = aws_vpc.this.id
   cidr_block        = local.db_cidrs[count.index]
   availability_zone = var.azs[count.index]
-  tags = { Name = "${var.name}-db-${count.index + 1}" }
+  tags              = { Name = "${var.name}-db-${count.index + 1}" }
 }
 
 # ---- NAT instance (cheaper than NAT Gateway; documented trade-off) ----
@@ -68,7 +68,7 @@ resource "aws_security_group" "nat" {
 resource "aws_iam_role" "nat" {
   name = "${var.name}-nat"
   assume_role_policy = jsonencode({
-    Version = "2012-10-17"
+    Version   = "2012-10-17"
     Statement = [{ Effect = "Allow", Action = "sts:AssumeRole", Principal = { Service = "ec2.amazonaws.com" } }]
   })
 }
@@ -89,7 +89,7 @@ resource "aws_instance" "nat" {
   iam_instance_profile        = aws_iam_instance_profile.nat.name
   associate_public_ip_address = true
   source_dest_check           = false # REQUIRED for NAT
-  user_data = <<-EOT
+  user_data                   = <<-EOT
     #!/bin/bash
     set -e
     echo 'net.ipv4.ip_forward=1' > /etc/sysctl.d/99-nat.conf
@@ -194,10 +194,10 @@ resource "aws_network_acl" "db" {
   }
 }
 
-output "vpc_id"             { value = aws_vpc.this.id }
-output "public_subnet_ids"  { value = aws_subnet.public[*].id }
+output "vpc_id" { value = aws_vpc.this.id }
+output "public_subnet_ids" { value = aws_subnet.public[*].id }
 output "private_subnet_ids" { value = aws_subnet.private[*].id }
-output "db_subnet_ids"      { value = aws_subnet.db[*].id }
-output "nat_instance_id"    { value = aws_instance.nat.id }
+output "db_subnet_ids" { value = aws_subnet.db[*].id }
+output "nat_instance_id" { value = aws_instance.nat.id }
 output "private_route_table_id" { value = aws_route_table.private.id }
-output "vpc_cidr"           { value = aws_vpc.this.cidr_block }
+output "vpc_cidr" { value = aws_vpc.this.cidr_block }

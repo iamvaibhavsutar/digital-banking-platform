@@ -1,5 +1,5 @@
-variable "name"     { type = string }
-variable "vpc_id"   { type = string }
+variable "name" { type = string }
+variable "vpc_id" { type = string }
 variable "vpc_cidr" { type = string }
 
 resource "aws_security_group" "alb" {
@@ -118,7 +118,7 @@ resource "aws_vpc_security_group_ingress_rule" "rds_from_tools" {
   to_port                      = 5432
 }
 
-output "alb_sg_id"   { value = aws_security_group.alb.id }
+output "alb_sg_id" { value = aws_security_group.alb.id }
 output "nodes_sg_id" { value = aws_security_group.nodes.id }
 output "tools_sg_id" { value = aws_security_group.tools.id }
-output "rds_sg_id"   { value = aws_security_group.rds.id }
+output "rds_sg_id" { value = aws_security_group.rds.id }

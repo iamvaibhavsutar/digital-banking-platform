@@ -1,6 +1,6 @@
-variable "domain_name"  { type = string } # e.g. "yourdomain.in"
+variable "domain_name" { type = string } # e.g. "yourdomain.in"
 variable "alb_dns_name" { type = string }
-variable "alb_zone_id"  { type = string }
+variable "alb_zone_id" { type = string }
 
 resource "aws_route53_zone" "this" { name = var.domain_name }
 
@@ -36,4 +36,4 @@ resource "aws_route53_record" "bank" {
 }
 
 output "certificate_arn" { value = aws_acm_certificate_validation.this.certificate_arn }
-output "name_servers"    { value = aws_route53_zone.this.name_servers }
+output "name_servers" { value = aws_route53_zone.this.name_servers }

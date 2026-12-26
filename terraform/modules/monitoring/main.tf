@@ -1,9 +1,9 @@
-variable "name"          { type = string }
-variable "alert_email"   { type = string }
-variable "instance_ids"  { type = map(string) }
+variable "name" { type = string }
+variable "alert_email" { type = string }
+variable "instance_ids" { type = map(string) }
 variable "alb_arn_suffix" { type = string }
-variable "tg_arn_suffix"  { type = string }
-variable "rds_id"        { type = string }
+variable "tg_arn_suffix" { type = string }
+variable "rds_id" { type = string }
 variable "monthly_budget_usd" { default = 60 }
 
 data "aws_caller_identity" "me" {}
@@ -28,10 +28,18 @@ resource "aws_s3_bucket_public_access_block" "trail" {
   ignore_public_acls      = true
   restrict_public_buckets = true
 }
+
 resource "aws_s3_bucket_server_side_encryption_configuration" "trail" {
   bucket = aws_s3_bucket.trail.id
-  rule { apply_server_side_encryption_by_default { sse_algorithm = "AES256" } }
+
+  rule {
+    apply_server_side_encryption_by_default {
+      sse_algorithm = "AES256"
+    }
+  }
 }
+
+
 data "aws_iam_policy_document" "trail_bucket" {
   statement {
     sid       = "AclCheck"

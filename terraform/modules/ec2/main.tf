@@ -9,8 +9,8 @@ variable "instances" {
   }))
 }
 variable "security_group_ids" { type = list(string) }
-variable "instance_profile"   { type = string }
-variable "user_data"          { type = string }
+variable "instance_profile" { type = string }
+variable "user_data" { type = string }
 
 data "aws_ssm_parameter" "ubuntu" {
   name = "/aws/service/canonical/ubuntu/server/22.04/stable/current/amd64/hvm/ebs-gp2/ami-id"
@@ -28,7 +28,7 @@ resource "aws_instance" "this" {
   metadata_options {
     http_tokens                 = "required" # IMDSv2
     http_endpoint               = "enabled"
-    http_put_response_hop_limit = 2          # containers on the node still need IMDS (credential provider)
+    http_put_response_hop_limit = 2 # containers on the node still need IMDS (credential provider)
   }
   root_block_device {
     volume_size = each.value.volume_gb
@@ -43,4 +43,4 @@ resource "aws_instance" "this" {
 }
 
 output "instance_ids" { value = { for k, v in aws_instance.this : k => v.id } }
-output "private_ips"  { value = { for k, v in aws_instance.this : k => v.private_ip } }
+output "private_ips" { value = { for k, v in aws_instance.this : k => v.private_ip } }

@@ -1,5 +1,5 @@
-variable "name"        { type = string }
-variable "ssm_prefix"  { type = string } # e.g. /banking/*
+variable "name" { type = string }
+variable "ssm_prefix" { type = string } # e.g. /banking/*
 
 data "aws_caller_identity" "me" {}
 data "aws_region" "current" {}
@@ -38,7 +38,7 @@ resource "aws_iam_role_policy" "node_params" {
     Version = "2012-10-17"
     Statement = [
       { Effect = "Allow", Action = ["ssm:GetParameter", "ssm:GetParameters", "ssm:GetParametersByPath"],
-        Resource = "arn:aws:ssm:${data.aws_region.current.name}:${data.aws_caller_identity.me.account_id}:parameter${var.ssm_prefix}" },
+      Resource = "arn:aws:ssm:${data.aws_region.current.name}:${data.aws_caller_identity.me.account_id}:parameter${var.ssm_prefix}" },
       { Effect = "Allow", Action = ["sns:Publish"], Resource = "arn:aws:sns:${data.aws_region.current.name}:${data.aws_caller_identity.me.account_id}:${var.name}-alerts" }
     ]
   })
@@ -71,7 +71,7 @@ resource "aws_iam_role_policy" "tools_params" {
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [{ Effect = "Allow", Action = ["ssm:GetParameter", "ssm:GetParameters", "ssm:GetParametersByPath"],
-      Resource = "arn:aws:ssm:${data.aws_region.current.name}:${data.aws_caller_identity.me.account_id}:parameter${var.ssm_prefix}" }]
+    Resource = "arn:aws:ssm:${data.aws_region.current.name}:${data.aws_caller_identity.me.account_id}:parameter${var.ssm_prefix}" }]
   })
 }
 resource "aws_iam_instance_profile" "tools" {
@@ -79,6 +79,6 @@ resource "aws_iam_instance_profile" "tools" {
   role = aws_iam_role.tools.name
 }
 
-output "node_profile_name"  { value = aws_iam_instance_profile.node.name }
+output "node_profile_name" { value = aws_iam_instance_profile.node.name }
 output "tools_profile_name" { value = aws_iam_instance_profile.tools.name }
-output "node_role_name"     { value = aws_iam_role.node.name }
+output "node_role_name" { value = aws_iam_role.node.name }

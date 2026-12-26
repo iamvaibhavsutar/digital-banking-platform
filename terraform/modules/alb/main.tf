@@ -1,6 +1,6 @@
-variable "name"              { type = string }
-variable "vpc_id"            { type = string }
-variable "subnet_ids"        { type = list(string) }
+variable "name" { type = string }
+variable "vpc_id" { type = string }
+variable "subnet_ids" { type = list(string) }
 variable "security_group_id" { type = string }
 variable "target_instance_ids" { type = list(string) }
 variable "certificate_arn" {
@@ -23,7 +23,7 @@ resource "aws_lb_target_group" "ingress" {
   vpc_id      = var.vpc_id
   target_type = "instance"
   health_check {
-    path                = "/ping"   # Traefik ping entrypoint, see deploy/traefik-values.yaml
+    path                = "/ping" # Traefik ping entrypoint, see deploy/traefik-values.yaml
     port                = "30080"
     matcher             = "200"
     interval            = 15
@@ -77,7 +77,7 @@ resource "aws_lb_listener" "http" {
   }
 }
 
-output "dns_name"        { value = aws_lb.this.dns_name }
-output "zone_id"         { value = aws_lb.this.zone_id }
-output "arn_suffix"      { value = aws_lb.this.arn_suffix }
-output "tg_arn_suffix"   { value = aws_lb_target_group.ingress.arn_suffix }
+output "dns_name" { value = aws_lb.this.dns_name }
+output "zone_id" { value = aws_lb.this.zone_id }
+output "arn_suffix" { value = aws_lb.this.arn_suffix }
+output "tg_arn_suffix" { value = aws_lb_target_group.ingress.arn_suffix }

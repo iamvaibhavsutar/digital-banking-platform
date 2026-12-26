@@ -1,0 +1,7 @@
+.terraform/
+*.tfstate*
+*.tfvars
+*tfplan*
+*.backup
+*.before-*
+destroy-plan-review.txt

@@ -1,6 +1,6 @@
-variable "name"         { type = string }
+variable "name" { type = string }
 variable "instance_ids" { type = list(string) }
-variable "rds_id"       { type = string }
+variable "rds_id" { type = string }
 
 data "aws_caller_identity" "me" {}
 data "aws_region" "current" {}
@@ -26,9 +26,9 @@ resource "aws_iam_role_policy" "sched" {
     Version = "2012-10-17"
     Statement = [
       { Effect = "Allow", Action = ["ec2:StopInstances"],
-        Resource = [for id in var.instance_ids : "arn:aws:ec2:${data.aws_region.current.name}:${data.aws_caller_identity.me.account_id}:instance/${id}"] },
+      Resource = [for id in var.instance_ids : "arn:aws:ec2:${data.aws_region.current.name}:${data.aws_caller_identity.me.account_id}:instance/${id}"] },
       { Effect = "Allow", Action = ["rds:StopDBInstance"],
-        Resource = "arn:aws:rds:${data.aws_region.current.name}:${data.aws_caller_identity.me.account_id}:db:${var.rds_id}" }
+      Resource = "arn:aws:rds:${data.aws_region.current.name}:${data.aws_caller_identity.me.account_id}:db:${var.rds_id}" }
     ]
   })
 }
