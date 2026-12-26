@@ -5,3 +5,8 @@ AWS-0053 exp:2027-03-31
 AWS-0054 exp:2027-03-31
 # Open egress: nodes need image pulls and OS updates through NAT
 AWS-0104 exp:2027-03-31
+# Customer-managed KMS keys cost extra; AWS-managed encryption is accepted for this lab
+AWS-0015 exp:2027-03-31
+AWS-0132 exp:2027-03-31
+# Alert topic is unencrypted: the free aws/sns key would stop CloudWatch alarms from publishing
+AWS-0095 exp:2027-03-31
